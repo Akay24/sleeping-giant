@@ -17,6 +17,7 @@ export class GameScene extends Phaser.Scene {
   private buttons: Array<{ x: number; w: number; h: number }> = [];
   constructor() { super(SCENES.GAME); }
   public create(): void {
+    this.cameras.main.setBackgroundColor(PALETTE.bgDeep);
     addAmbientBackdrop(this, PALETTE.accent, 14);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.state === 'PLAYING') burstFX(this, p.x, p.y, PALETTE.accent, 12); });
     this.state = 'PLAYING'; this.score = 0; this.noise = 0; this.scrollX = 0; this.playerY = 0;
@@ -28,7 +29,7 @@ export class GameScene extends Phaser.Scene {
     this.scoreText = this.add.text(20, 18, '0', { fontFamily: GAME_CONSTANTS.FONT_FAMILY, fontSize: '32px', fontStyle: 'bold', color: PALETTE.textPrimary }).setResolution(res).setDepth(5);
     this.hintText = this.add.text(this.scale.width / 2, 62, 'TAP SOFTLY · SPACE', { fontFamily: GAME_CONSTANTS.MONO_FAMILY, fontSize: '12px', color: PALETTE.textSecondary }).setOrigin(0.5).setResolution(res).setDepth(5);
     const pBtn = this.add.text(this.scale.width - 24, 24, '⏸', { fontSize: '24px', color: '#f5f3ff' }).setOrigin(1, 0).setInteractive({ useHandCursor: true }).setDepth(5);
-    pBtn.on('pointerdown', (p: Phaser.Input.Pointer) => { p.event.stopPropagation(); this.pauseGame(); });
+    pBtn.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => { e.stopPropagation(); this.pauseGame(); });
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (p.x > this.scale.width - 70 && p.y < 70) return; this.softHop(); });
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowRight') { e.preventDefault(); this.softHop(); } else if (e.code === 'Escape' || e.code === 'KeyP') this.pauseGame(); };
     window.addEventListener('keydown', onKey);
@@ -82,7 +83,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.buttons.forEach((b) => { b.x -= dt * (this.hopping ? 210 : 18); if (b.x < -80) b.x = width + 140 + Math.random() * 140; });
     const g = this.gfx; g.clear();
-    g.fillStyle(PALETTE.bgDeep, 1).fillRect(0, 0, width, height);
+    
     this.stars.forEach((s) => { g.fillStyle(0xe9d5ff, 0.45 + 0.3 * Math.sin(this.breathT + s.x * 9)).fillCircle(s.x * width, s.y * height, s.r); });
     // Moon
     g.fillStyle(PALETTE.moon, 0.1).fillCircle(width * 0.84, height * 0.16, 62);
